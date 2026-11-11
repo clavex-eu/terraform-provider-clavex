@@ -14,12 +14,12 @@ const testTrustedOrgID = "ffffffff-bbbb-cccc-dddd-000000000099"
 
 func mockTrustResponse(id string) map[string]any {
 	return map[string]any{
-		"id":               id,
-		"org_id":           testOrgID,
-		"trusted_org_slug": "partner",
-		"trusted_org_id":   testTrustedOrgID,
-		"allowed_scopes":   []string{"openid", "profile"},
-		"created_at":       "2026-05-09T00:00:00Z",
+		"id":              id,
+		"source_org_id":   testOrgID,
+		"target_org_slug": "partner",
+		"target_org_id":   testTrustedOrgID,
+		"allowed_scopes":  []string{"openid", "profile"},
+		"created_at":      "2026-05-09T00:00:00Z",
 	}
 }
 
@@ -33,8 +33,8 @@ func TestCrossOrgTrustResource_Create(t *testing.T) {
 	})
 
 	trust, err := client.CrossOrgTrust.Create(testCtx, testOrgID, clavex.CreateCrossOrgTrustParams{
-		TrustedOrgSlug: "partner",
-		AllowedScopes:  []string{"openid", "profile"},
+		TargetOrgSlug: "partner",
+		AllowedScopes: []string{"openid", "profile"},
 	})
 	if err != nil {
 		t.Fatalf("Create: %v", err)
@@ -123,7 +123,7 @@ func TestCrossOrgTrustResource_CRUD(t *testing.T) {
 
 	// Create
 	trust, err := client.CrossOrgTrust.Create(testCtx, testOrgID, clavex.CreateCrossOrgTrustParams{
-		TrustedOrgSlug: "partner",
+		TargetOrgSlug: "partner",
 	})
 	if err != nil {
 		t.Fatalf("Create: %v", err)

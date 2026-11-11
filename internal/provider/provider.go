@@ -136,6 +136,8 @@ func (p *ClavexProvider) Resources(_ context.Context) []func() resource.Resource
 		NewAuthZenPolicyResource,
 		NewAPIKeyResource,
 		NewCrossOrgTrustResource,
+		NewDelegationBindingResource,
+		NewDelegationApprovalResource,
 		// SDK-expansion resources
 		NewClientScopeResource,
 		NewProtocolMapperResource,
