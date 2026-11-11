@@ -12,6 +12,7 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/path"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -42,7 +43,7 @@ func (r *DelegationBindingResource) Schema(_ context.Context, _ resource.SchemaR
 		"trust_id":  schema.StringAttribute{Required: true, PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()}},
 		"spec_json": schema.StringAttribute{Required: true, Description: "DelegationSpec configuration JSON only. fresh_parent/user_consent. Runtime tokens, grants and secrets are rejected by strict decoding."},
 		"version":   schema.Int64Attribute{Computed: true},
-		"revoked":   schema.BoolAttribute{Optional: true, Computed: true, Description: "Explicit withdrawal. Setting false requires a new version and approvals; never restores old G/H."},
+		"revoked":   schema.BoolAttribute{Optional: true, Computed: true, PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}, Description: "Explicit withdrawal. Setting false requires a new version and approvals; never restores old G/H."},
 	}}
 }
 func (r *DelegationBindingResource) Configure(_ context.Context, q resource.ConfigureRequest, p *resource.ConfigureResponse) {

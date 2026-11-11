@@ -6,6 +6,8 @@ import (
 	clavex "github.com/clavex-eu/clavex-sdk-go"
 	"github.com/hashicorp/terraform-plugin-framework/resource"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/boolplanmodifier"
+	"github.com/hashicorp/terraform-plugin-framework/resource/schema/listplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/planmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/resource/schema/stringplanmodifier"
 	"github.com/hashicorp/terraform-plugin-framework/types"
@@ -49,11 +51,11 @@ func (r *CrossOrgTrustResource) Schema(_ context.Context, _ resource.SchemaReque
 		"target_org_id":      schema.StringAttribute{Computed: true, PlanModifiers: stable},
 		"trusted_org_slug":   schema.StringAttribute{Optional: true, DeprecationMessage: "Ambiguous historical name: explicitly set target_org_slug. Direction is never inverted."},
 		"trusted_org_id":     schema.StringAttribute{Computed: true, DeprecationMessage: "Use target_org_id.", PlanModifiers: stable},
-		"allowed_scopes":     schema.ListAttribute{Optional: true, Computed: true, ElementType: types.StringType, Description: "Additional legacy scope cap; empty means no additional cap, not a delegation grant."},
-		"allowed_client_ids": schema.ListAttribute{Optional: true, Computed: true, ElementType: types.StringType, Description: "Explicit target-owned allowed clients. An active trust requires a nonempty allowlist."},
+		"allowed_scopes":     schema.ListAttribute{Optional: true, Computed: true, ElementType: types.StringType, PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()}, Description: "Additional legacy scope cap; empty means no additional cap, not a delegation grant."},
+		"allowed_client_ids": schema.ListAttribute{Optional: true, Computed: true, ElementType: types.StringType, PlanModifiers: []planmodifier.List{listplanmodifier.UseStateForUnknown()}, Description: "Explicit target-owned allowed clients. An active trust requires a nonempty allowlist."},
 		"max_token_ttl":      schema.Int64Attribute{Optional: true, Description: "Additional cap in seconds; null removes this cap."},
-		"require_mfa":        schema.BoolAttribute{Optional: true, Computed: true},
-		"is_active":          schema.BoolAttribute{Optional: true, Computed: true, Description: "Legacy relation state only; reactivation does not reactivate dependent bindings."},
+		"require_mfa":        schema.BoolAttribute{Optional: true, Computed: true, PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}},
+		"is_active":          schema.BoolAttribute{Optional: true, Computed: true, PlanModifiers: []planmodifier.Bool{boolplanmodifier.UseStateForUnknown()}, Description: "Legacy relation state only; reactivation does not reactivate dependent bindings."},
 		"revision":           schema.Int64Attribute{Computed: true, Description: "Server revision used for conditional update. A stale policy returns an error, never automatic retry."},
 		"created_at":         schema.StringAttribute{Computed: true, PlanModifiers: stable},
 	}}
