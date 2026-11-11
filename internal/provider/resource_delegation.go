@@ -139,7 +139,7 @@ func (r *DelegationBindingResource) Update(ctx context.Context, q resource.Updat
 		return
 	}
 	action := "update"
-	var spec *clavex.DelegationSpec = &s
+	spec := &s
 	if m.Revoked.ValueBool() {
 		action = "revoke"
 		spec = nil
