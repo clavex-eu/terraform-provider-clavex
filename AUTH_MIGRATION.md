@@ -1,0 +1,1 @@
+A2d.2r4 private candidate: r3 typed password-login migration and explicit scoped JWT/API-key credentials are ported without changing this module identity or dependency policy. API-key P mutations are policy-blocked. No cookies, password auto-login or fallback. See docs/analysis/WORKLOAD_FEDERATION_AUTH_MIGRATION.md.

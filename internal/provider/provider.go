@@ -31,6 +31,7 @@ type providerModel struct {
 	Password types.String `tfsdk:"password"`
 	OrgSlug  types.String `tfsdk:"org_slug"`
 	Token    types.String `tfsdk:"token"`
+	APIKey   types.String `tfsdk:"api_key"`
 }
 
 func (p *ClavexProvider) Metadata(_ context.Context, _ provider.MetadataRequest, resp *provider.MetadataResponse) {
@@ -47,14 +48,15 @@ func (p *ClavexProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 				Optional:    true,
 				Description: "Base URL of the Clavex server (e.g. https://auth.example.com). Falls back to CLAVEX_BASE_URL.",
 			},
+			"api_key": schema.StringAttribute{Optional: true, Sensitive: true, Description: "Tenant-scoped management API key with explicit permissions. Falls back to CLAVEX_API_KEY. Mutually exclusive with token."},
 			"email": schema.StringAttribute{
-				Optional:    true,
-				Description: "Admin e-mail for password-based login. Falls back to CLAVEX_EMAIL.",
+				Optional:           true,
+				DeprecationMessage: "Password-to-token login is removed; use api_key or an independently authorized token.",
 			},
 			"password": schema.StringAttribute{
-				Optional:    true,
-				Sensitive:   true,
-				Description: "Admin password. Falls back to CLAVEX_PASSWORD.",
+				Optional:           true,
+				Sensitive:          true,
+				DeprecationMessage: "Password login is rejected locally without transmitting credentials.",
 			},
 			"org_slug": schema.StringAttribute{
 				Optional:    true,
@@ -63,7 +65,7 @@ func (p *ClavexProvider) Schema(_ context.Context, _ provider.SchemaRequest, res
 			"token": schema.StringAttribute{
 				Optional:    true,
 				Sensitive:   true,
-				Description: "Pre-acquired JWT. Supersedes email/password when set. Falls back to CLAVEX_TOKEN.",
+				Description: "Independently authorized management JWT. Mutually exclusive with api_key. Falls back to CLAVEX_TOKEN.",
 			},
 		},
 	}
@@ -76,11 +78,23 @@ func (p *ClavexProvider) Configure(ctx context.Context, req provider.ConfigureRe
 		return
 	}
 
+	if cfg.BaseURL.IsUnknown() || cfg.APIKey.IsUnknown() || cfg.Token.IsUnknown() || cfg.Email.IsUnknown() || cfg.Password.IsUnknown() {
+		resp.Diagnostics.AddError("Unknown authentication configuration", "Resolve authentication inputs before configuring the provider; no fallback to environment credentials.")
+		return
+	}
 	baseURL := envOrVal(cfg.BaseURL, "CLAVEX_BASE_URL")
 	email := envOrVal(cfg.Email, "CLAVEX_EMAIL")
 	password := envOrVal(cfg.Password, "CLAVEX_PASSWORD")
-	orgSlug := envOrVal(cfg.OrgSlug, "CLAVEX_ORG_SLUG")
 	token := envOrVal(cfg.Token, "CLAVEX_TOKEN")
+	apiKey := envOrVal(cfg.APIKey, "CLAVEX_API_KEY")
+	if email != "" || password != "" {
+		resp.Diagnostics.AddError("password_login_removed", "Admin login creates an HttpOnly browser session. Use api_key or an independently authorized management token. No password was transmitted.")
+		return
+	}
+	if apiKey != "" && token != "" {
+		resp.Diagnostics.AddError("Ambiguous authentication", "Configure exactly one of api_key or token; no implicit precedence or fallback.")
+		return
+	}
 
 	if baseURL == "" {
 		resp.Diagnostics.AddError(
@@ -94,12 +108,12 @@ func (p *ClavexProvider) Configure(ctx context.Context, req provider.ConfigureRe
 	switch {
 	case token != "":
 		opts = append(opts, clavex.WithToken(token))
-	case email != "" && password != "":
-		opts = append(opts, clavex.WithCredentials(orgSlug, email, password))
+	case apiKey != "":
+		opts = append(opts, clavex.WithAPIKey(apiKey))
 	default:
 		resp.Diagnostics.AddError(
 			"Missing authentication",
-			"Provide either token (or CLAVEX_TOKEN) or email+password (or CLAVEX_EMAIL+CLAVEX_PASSWORD).",
+			"Provide api_key (CLAVEX_API_KEY) or an independently authorized management token (CLAVEX_TOKEN).",
 		)
 		return
 	}
