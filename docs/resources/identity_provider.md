@@ -14,3 +14,7 @@ The provider compares the resource update time before changing a registration.
 It requires a refresh after an observed conflicting change. Administrative
 disablement and deletion use the Admin API, outside Terraform lifecycle.
 A Terraform destroy detaches the registration from state.
+
+Use `clavex_federation_settings` for enterprise SAML and for the common identity
+policy of an existing connector. That resource manages public settings and
+credential references through the Admin API.

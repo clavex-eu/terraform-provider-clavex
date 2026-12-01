@@ -159,6 +159,7 @@ func (p *ClavexProvider) Resources(_ context.Context) []func() resource.Resource
 		NewMdocIssuerResource,
 		NewMdocIACARootResource,
 		NewFederationSubordinateResource,
+		NewFederationSettingsResource,
 		NewSCIMTokenResource,
 		NewServiceAccountResource,
 		NewLoginFlowResource,
@@ -178,6 +179,7 @@ func (p *ClavexProvider) DataSources(_ context.Context) []func() datasource.Data
 		NewClientDataSource,
 		NewOrgPolicyDataSource,
 		NewRoleDataSource,
+		NewFederationCredentialDataSource,
 	}
 }
 

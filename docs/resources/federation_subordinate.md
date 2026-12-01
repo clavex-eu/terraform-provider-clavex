@@ -27,8 +27,15 @@ resource "clavex_federation_subordinate" "partner" {
 
 - `jwks_uri` Subordinate JWKS URI.
 - `trust_mark_ids` Trust mark IDs to assign.
-- `status` `active` | `suspended` | `revoked`.
+- `status` `active` | `suspended`. Revoked registrations can be inspected on import.
 - `statement_lifetime_seconds` Entity statement lifetime.
+
+- `jwks_json` Public JWK Set JSON.
+- `metadata_override_json` Entity metadata override JSON.
+- `metadata_policy_json` OpenID Federation metadata policy JSON.
+- `constraints_json` OpenID Federation constraints JSON.
+
+Terraform checks for an existing registration before creation and compares the last observed public settings before updates. The subordinate API uses upserts without an atomic revision argument. Serialize legacy subordinate changes. Destroy detaches state without revoking the remote subordinate. Use the Admin API for revocation.
 
 ### Read-Only
 

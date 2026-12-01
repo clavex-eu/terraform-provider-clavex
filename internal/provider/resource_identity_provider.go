@@ -67,7 +67,7 @@ func (r *IdentityProviderResource) Schema(_ context.Context, _ resource.SchemaRe
 				PlanModifiers: []planmodifier.String{stringplanmodifier.RequiresReplace()},
 			},
 			"name":          schema.StringAttribute{Required: true},
-			"provider_type": schema.StringAttribute{Required: true, Description: "An installed upstream OAuth/OIDC connector."},
+			"provider_type": schema.StringAttribute{Required: true, Description: "An installed upstream OAuth/OIDC connector. Enterprise SAML uses clavex_federation_settings."},
 			"client_id_attr": schema.StringAttribute{
 				Required:    true,
 				Description: "OAuth2 client_id for the upstream provider.",
