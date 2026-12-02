@@ -25,7 +25,7 @@ type federationSettingsSpec struct {
 
 var federationSettingsKinds = map[clavex.FederationConfigKind]federationSettingsSpec{
 	clavex.FederationPlatform:       {fields: authorityFields, existing: true},
-	clavex.FederationTenant:         {fields: authorityFields + " shared_anchors resolve_subjects historical_keys"},
+	clavex.FederationTenant:         {fields: authorityFields + " shared_anchors resolve_subjects historical_keys wallet_federation"},
 	clavex.FederationEnterpriseSAML: {fields: "client_id enabled name issuer metadata_url metadata_sha256 signing_ref encryption_ref authn_context require_encryption identity_policy self_service_linking attribute_mappings", immutable: "client_id"},
 	clavex.FederationSwedenConnect:  {fields: "enabled version entity_id acs issuer metadata_source trust_pin signing_ref encryption_ref authn_context identity_policy self_service_linking sector entity_categories want_assertions_signed ui", immutable: "version entity_id acs signing_ref encryption_ref", existing: true},
 	clavex.FederationBrokerPolicy:   {fields: "policy issuer public_key_pem algorithm required_acr map_roles self_service_linking verified_attribute_matching federation"},

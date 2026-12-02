@@ -55,3 +55,16 @@ func TestFederationJSONKeepsExactNumbers(t *testing.T) {
 		t.Fatal("different integer values compare equal")
 	}
 }
+
+func TestWalletFederationOptInState(t *testing.T) {
+	spec := federationSettingsKinds[clavex.FederationTenant]
+	for _, raw := range []string{`{"enabled":false}`, `{"wallet_federation":null}`, `{"wallet_federation":{"version":"draft-06","trust_anchor":"https://anchor.example","wallet_providers":["https://wallet.example"],"issuance_types":["https://issuer.example/type"]}}`} {
+		got, err := federationDocument(raw, spec)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if raw == `{"enabled":false}` && got["wallet_federation"] != nil {
+			t.Fatal("profile enabled implicitly")
+		}
+	}
+}

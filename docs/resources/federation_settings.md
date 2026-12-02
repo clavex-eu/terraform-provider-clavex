@@ -19,3 +19,12 @@ An imported resource initially owns the supported public fields returned by the 
 
 
 See the [configuration example](../../examples/federation/main.tf) for pinned anchors, credential lookup and declarations. Use the existing least-privilege authentication path. For instance-wide or human-only operations provide an independently authorized management principal. Tenant automation does not gain platform or operator permissions by using Terraform.
+
+Wallet Federation is an experimental opt-in `wallet_federation` tenant setting.
+Its explicit `version` must be `draft-06`. Omit the field for stable defaults;
+set it to `null` explicitly to disable. Existing unmanaged fields remain intact.
+Use only public entity URLs, Trust Mark type URLs and managed credential references.
+Never put attestations, bearer tokens or private keys in the document or state.
+SPIFFE WIT authentication uses the existing runtime workload credential transport,
+not declarative private key or attestation state. Policies require explicit tenant
+binding and policy pin; Terraform does not provision WIT bearer/holder material.
