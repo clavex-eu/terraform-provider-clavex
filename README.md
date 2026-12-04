@@ -67,3 +67,5 @@ Apache License 2.0 — see [LICENSE](LICENSE).
 ## Delegation integration candidate
 
 See the [versioned trust/delegation contract and migration notes](docs/resources/cross_org_trust.md). This local branch requires the matching A2d.2i server. It is not a published release or a cloud authentication adapter.
+
+Release candidate development: 0.4.0-rc.1 requires Go SDK v0.5.0-rc.1. Publish the approved SDK tag before standalone provider packaging; pre-publication checks use the local SDK candidate through an external modfile. No local replace directive belongs in the released module.
