@@ -3,7 +3,7 @@ module github.com/clavex-eu/terraform-provider-clavex
 go 1.26.10
 
 require (
-	github.com/clavex-eu/clavex-sdk-go v0.5.0-rc.1
+	github.com/clavex-eu/clavex-sdk-go v0.5.0
 	github.com/hashicorp/terraform-plugin-framework v1.19.0
 )
 
